@@ -1,0 +1,26 @@
+# Environment
+.env
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS
+.DS_Store
+
+firebase-service-account.json
+creds.txt
+
+# Cloudflare Workers tooling
+node_modules/
+.wrangler/
+worker-configuration.d.ts
+
+# Output of scripts/migrate-mongo-to-d1.mjs -- real customer data as SQL
+d1-import/

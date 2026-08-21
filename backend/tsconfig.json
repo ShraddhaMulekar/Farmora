@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022"],
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    // Workers types only. @types/node was previously needed because the mongodb
+    // driver's option types extend node's tls.ConnectionOptions; D1 is a plain
+    // Workers binding, so nothing in src/ refers to node types any more.
+    "types": ["@cloudflare/workers-types"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src"]
+}

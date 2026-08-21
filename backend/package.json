@@ -1,0 +1,25 @@
+{
+  "name": "east85-backend-worker",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "db:schema": "wrangler d1 execute east85-db --local --file=./schema.sql",
+    "db:schema:remote": "wrangler d1 execute east85-db --remote --file=./schema.sql",
+    "db:console": "wrangler d1 execute east85-db --remote --command",
+    "db:migrate-from-mongo": "node scripts/migrate-mongo-to-d1.mjs"
+  },
+  "dependencies": {
+    "hono": "^4.13.2",
+    "jose": "^6.2.9",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260426.1",
+    "mongodb": "^7.5.0",
+    "typescript": "^5.8.3",
+    "wrangler": "4.86.0"
+  }
+}

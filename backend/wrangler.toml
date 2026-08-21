@@ -1,0 +1,46 @@
+name = "east85-backend"
+main = "src/index.ts"
+account_id = "c6cb0930a49cfd228ac6e087cb0cca2e"
+
+# Was pinned to 2026-08-01 because the mongodb driver needed node:tls/node:dns,
+# which only reached Workers in April 2025. D1 needs no sockets, so this can sit
+# at a date the pinned wrangler's local runtime actually supports -- `wrangler dev`
+# refuses to start on a date newer than its binary knows.
+compatibility_date = "2026-05-03"
+# Hono and jose still reach for a couple of node builtins on some code paths.
+compatibility_flags = ["nodejs_compat"]
+
+# The database. Cloudflare's own SQL store, reached over this binding rather than
+# a network socket -- no connection string, no pooling, no IP allowlist.
+#
+# Created with `npx wrangler d1 create east85-db` (region APAC). Load or update
+# its tables with `npm run db:schema:remote` -- deploying code never touches them.
+[[d1_databases]]
+binding = "DB"
+database_name = "east85-db"
+database_id = "daf183a8-f583-464f-b5b6-dccf96a5c250"
+
+# Reported by GET /health/db and nothing else, so it is a plain var rather than a
+# secret. CORS_ORIGINS is deliberately absent: it is managed with
+# `wrangler secret put CORS_ORIGINS`, and declaring it here would rewrite it as
+# plain text on every deploy and silently undo that.
+[vars]
+D1_DATABASE_NAME = "east85-db"
+
+# Migration history has to stay, tags and all -- Cloudflare replays it to work
+# out what changed. v1 created the container-backed BackendContainer namespace
+# (Containers needs a Workers Paid plan). v2 replaced it with an `Api` Durable
+# Object, which existed only to hold a warm MongoDB connection pool. v3 retires
+# that too: D1 needs nothing kept warm, so the API runs directly in the Worker.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BackendContainer"]
+
+[[migrations]]
+tag = "v2"
+deleted_classes = ["BackendContainer"]
+new_sqlite_classes = ["Api"]
+
+[[migrations]]
+tag = "v3"
+deleted_classes = ["Api"]
